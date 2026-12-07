@@ -1,0 +1,92 @@
+openapi: 3.0.3
+info:
+  title: company-membership
+  description: >
+    Company & Membership service of Mi. Stage 1: health and ping
+    endpoints only. Paths are as the service sees them; the gateway removes the
+    service name, so /api/company-membership/v1/ping arrives as /api/v1/ping.
+  version: 0.1.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /health/started:
+    get:
+      summary: Startup probe
+      description: Succeeds once the service has finished starting.
+      operationId: getStarted
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /health/ready:
+    get:
+      summary: Readiness probe
+      description: Succeeds when the service can handle requests.
+      operationId: getReady
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /health/live:
+    get:
+      summary: Liveness probe
+      description: Succeeds while the process is alive. Checks no dependencies.
+      operationId: getLive
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+  /api/v1/ping:
+    get:
+      summary: Static ping answer
+      operationId: getPing
+      responses:
+        "200":
+          description: Service name, version and current UTC time.
+          headers:
+            X-Request-ID: { $ref: "#/components/headers/XRequestID" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ping" }
+              example:
+                service: company-membership
+                version: 0.1.0
+                time: "2026-11-09T12:00:00Z"
+components:
+  headers:
+    XRequestID:
+      description: Request ID. Taken from the request if sent, otherwise generated.
+      schema: { type: string }
+  responses:
+    Ok:
+      description: The check passed.
+      headers:
+        X-Request-ID: { $ref: "#/components/headers/XRequestID" }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Status" }
+    Unavailable:
+      description: The check failed.
+      headers:
+        X-Request-ID: { $ref: "#/components/headers/XRequestID" }
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Status:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [ok] }
+    Ping:
+      type: object
+      required: [service, version, time]
+      properties:
+        service: { type: string, example: company-membership }
+        version: { type: string, example: 0.1.0 }
+        time: { type: string, format: date-time, description: UTC, ISO 8601 with Z }
+    Problem:
+      type: object
+      description: RFC 7807 problem details. Also returned for 404, 405 and 500.
+      required: [type, title, status]
+      properties:
+        type: { type: string, example: "about:blank" }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
