@@ -1,4 +1,4 @@
-# Company Service
+# CLAUDE.md
 
 ## How to work in this repo
 
@@ -13,8 +13,8 @@
 
 ## Stack
 
-- Go, REST/JSON API, RabbitMQ for events, packaged as a Docker image and deployed with Helm to Kubernetes (AKS). The shared stack is described in `plan.md` section 1.2 in the `general` repository.
-- Database: PostgreSQL, owned by this service only.
+- The shared stack and the conventions are in `plan.md` (sections 1.2 and 1.6) in the `general` repository. Do not repeat them here.
+- Add here only what the plan does not say: the Go version, the libraries chosen in this repository, and the build tooling.
 - Prefer the repo's existing libraries over reaching for a new dependency.
 - Don't infer the build tooling or the module layout. Read the repo.
 
@@ -30,82 +30,44 @@
 
 ## Purpose and place
 
-Repository `company-service` contains the Company & Membership service (short name `company-membership`) of Mi (Butterfly Give).
+This repository is the `company-membership` service (the short name from section 1.3 of the plan). Internal logic: TBD. Add the link to the `company-membership` part of section 2.1 of the plan here once that section is written.
 
-It manages companies, company memberships and roles (`employee`, `representative`), and invite codes. It also answers "who is this user's company" for other services through REST. See `plan.md` section 2.1, "Company & Membership".
+## Link to `general`
 
-It does not handle challenges, participation, donations, or impact. Those belong to other services.
+The plan lives in the [`general`](https://github.com/rso-project-team-14/general) repository (`rso-project-team-14/general`). `plan.md` there is the source of truth.
 
-## Shared documentation
+## Documents from `general` this repository depends on
 
-The repository `rso-project-team-14/general` (cloned locally at `../general/`) holds the project plan. `plan.md` is the source of truth for infrastructure, service responsibilities, and delivery stages. Planned API contracts are in `general/api/`.
+These files in the `general` repository (`rso-project-team-14/general`, branch `main`) describe what this repository implements. Each one has a content hash on line 3. "Last read hash" is the hash from the last time the file was read in full.
 
-If `general` is not accessible, say so instead of assuming its contents.
+| File | Link | Last read hash |
+|---|---|---|
+| `plan.md` | `https://github.com/rso-project-team-14/general/blob/main/plan.md` | `23e237c0af42cecb5f290d9ba240c572279362ba0a5a3bd613c868d92cf468ea` |
+| `api/company-membership.md` | `https://github.com/rso-project-team-14/general/blob/main/api/company-membership.md` | _none yet_ |
+| `docs/stages/stage-1-demo.md` | `https://github.com/rso-project-team-14/general/blob/main/docs/stages/stage-1-demo.md` | _none yet_ |
 
-## Sync with general
+Before implementing a feature, check each file in the table:
+1. Read only line 3 of the file. For example: `curl -s https://raw.githubusercontent.com/rso-project-team-14/general/main/plan.md | sed -n 3p`. It looks like `<!-- sha256: ... -->`.
+2. If the hash is the same as "Last read hash", the file did not change. Do not re-read it.
+3. If it is different, or the recorded hash is `none yet`, read the whole file and apply the changes that concern this repository. Then write the new hash into the table.
 
-Before implementing a feature, list the `changelog/` directory in the `general` repository (`rso-project-team-14/general`) and compare the newest file name with the one recorded below under "Last checked general changelog entry".
-- If there are files newer than that one (file names start with a UTC timestamp, so alphabetical order is chronological), read them, then re-read the parts of `plan.md`, `docs/`, and `api/` they affect. Apply any changes that concern this repository, then update the "Last checked" line to the newest file name.
-- If there are no newer files, do not re-read `plan.md`.
-- Every document in `general` has its content hash on line 3 (`<!-- sha256: ... -->`, covering line 4 to the end). To check whether a specific document changed since you last read it, compare that line with the hash you recorded before reading the whole file.
+The `changelog/` directory in `general` is a historical record for people. Do not use it to detect changes. Read an entry only when you need to understand why something was changed.
 
-Last checked general changelog entry: `2026-11-11_19-01-19_gateway-api-with-envoy.md`
+## Repository specifics
 
-## Current development stage
-
-Follow `general/docs/stages/stage-1-demo.md`: deploy and connect the services, no business logic.
-
-Required endpoints:
-- `GET /health/started`
-- `GET /health/ready`
-- `GET /health/live`
-- `GET /api/v1/ping`
-
-## Contracts
-
-- Own planned contract: `general/api/company-membership.md`. It does not exist yet. Do not invent endpoints; ask or propose the contract in `general` first.
-- Contracts of the services that call this one are not defined yet.
-- Until the service is implemented, the planned contract is the guide. After that, this repository's OpenAPI spec and code are the truth, and any difference from the planned contract is reported through a change in `general`.
-
-## Conventions
-
-- Go version: as set in `go.mod`.
-- Target layout: `cmd/`, `internal/http`, `internal/domain`, `internal/store`, `internal/messaging`, `migrations/` (`plan.md` section 1.4). The code currently lives in the repository root. Moving it is a separate, deliberate change.
-- Runtime conventions (port, health endpoints, configuration variables, JSON logging, `X-Request-ID`, error format, UUID v4, UTC timestamps): `plan.md` section 1.6. No service-specific deviations so far.
-- Write code, comments, and documentation in English.
-- Follow standard Go conventions and format code with `gofmt`.
-- Prefer the standard library when practical.
-- Add tests for new functionality.
-
-## Data
-
-- Owns `company_db` (PostgreSQL). Migrations go in `migrations/` and are applied at startup (`plan.md` section 1.8). No tables exist yet; Stage 1 has none.
-- Never read or write another service's database. References to other services' entities are plain UUIDs.
-- Money, if ever stored here, is in integer cents with an ISO 4217 currency code.
-
-## Events
-
-- The event catalog in `plan.md` section 1.7 lists no events that this service produces or consumes. Section 1.7 is provisional.
-- Do not add events until they are defined in `general`. If this service starts producing or consuming events, the outbox and idempotency rules in section 1.7 apply.
+- **Go version:** 1.27.3, as defined in `go.mod`.
+- **Libraries:** Go standard library. No external dependencies yet.
+- **Internal layout:** the initial implementation currently lives in the repository root (`main.go` and `main_test.go`). Migration to the structure defined in section 1.4 of the plan is part of the Stage 1 implementation.
+- **Build tooling:** Go toolchain. The Makefile has not been added yet.
+- **Implementation choices for events and data:** none yet.
 
 ## Commands
 
-TBD until local development (`plan.md` section 1.5) is decided. For now:
-- Test: `go test ./...` (run before committing)
-- Format: `gofmt`
-- Lint and migrations: not set up yet.
-
-## Git and pull requests
-
-- GitHub Flow (`plan.md` section 1.13): short-lived branches from `main`, merged through pull requests.
-- Pending in issue #5: branch naming, commit format, pull request and review rules, and merge method. Conventional Commits is assumed in #5 but not final. Do not treat any of these as decided.
+TBD until local development (section 1.5 of the plan) is decided. Only commands beyond the Makefile targets of section 1.4 go here.
 
 ## Rules for Claude
 
 - Stay within this service's responsibility.
-- Do not resolve an open decision from `plan.md` section 1.12 silently. Raise it as an issue or a change in `general`.
-- Do not change another service's code or database.
+- Do not resolve an open decision from 1.12 silently. Raise it as an issue or a change in `general`.
 - If the plan looks wrong or contradicts the code, say so instead of quietly diverging from it.
-- Never commit secrets or credentials.
-- Explain important technical decisions, and ask before significant architectural changes.
-- Keep detailed documentation in separate files and read it only when needed.
+- Never commit secrets.
