@@ -8,8 +8,8 @@
 .idea
 
 # Local environment and secrets
-.env
-.env.*
+**/.env
+**/.env.*
 *.log
 
 # Documentation not needed for the build
