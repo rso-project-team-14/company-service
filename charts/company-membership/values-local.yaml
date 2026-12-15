@@ -1,0 +1,9 @@
+replicaCount: 3
+
+image:
+  repository: company-membership
+  tag: dev
+  pullPolicy: IfNotPresent
+
+config:
+  logLevel: info
