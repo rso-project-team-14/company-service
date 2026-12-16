@@ -1,0 +1,9 @@
+replicaCount: 1
+
+image:
+  repository: ""
+  tag: ""
+  pullPolicy: IfNotPresent
+
+config:
+  logLevel: info
