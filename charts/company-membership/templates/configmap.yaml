@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ include "company-membership.fullname" . }}-config
+  name: {{ include "company-membership.configMapName" . }}
   labels:
     {{- include "company-membership.labels" . | nindent 4 }}
 data:
-  PORT: {{ .Values.service.port | quote }}
+  PORT: {{ .Values.containerPort | quote }}
   SERVICE_NAME: {{ .Chart.Name | quote }}
   LOG_LEVEL: {{ .Values.config.logLevel | quote }}

@@ -1,9 +1,10 @@
 replicaCount: 3
 
 image:
+  registry: ""
   repository: company-membership
   tag: dev
   pullPolicy: IfNotPresent
 
 config:
-  logLevel: info
+  logLevel: debug

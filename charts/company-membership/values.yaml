@@ -1,17 +1,23 @@
 replicaCount: 3
 
 image:
+  # Registry host, e.g. "<registry>.example.com". Empty means no registry prefix.
+  registry: ""
+  # When true, image.registry must be set (used by staging and production).
+  requireRegistry: false
   repository: company-membership
   tag: dev
   pullPolicy: IfNotPresent
 
-imagePullSecrets: []
-
 nameOverride: ""
 fullnameOverride: ""
 
+# Port the application listens on inside the container.
+containerPort: 8080
+
 service:
   type: ClusterIP
+  # Port the Service exposes inside the cluster.
   port: 8080
 
 httpRoute:
