@@ -1,7 +1,6 @@
 replicaCount: 3
 
 image:
-  registry: ""
   repository: company-membership
   tag: dev
   pullPolicy: IfNotPresent

@@ -66,20 +66,18 @@ Key values:
 
 | Value | Description |
 | --- | --- |
-| `image.registry` | Container registry host. Empty for local development, so the image reference has no registry prefix. |
-| `image.requireRegistry` | When `true`, rendering fails unless `image.registry` is set. Enabled for staging and production. |
-| `image.repository` | Image repository (`company-membership`). |
+| `image.repository` | Full image repository, including the registry hostname when needed. `company-membership` for local development. Required. |
 | `image.tag` | Image tag. Required. |
 | `containerPort` | Port the application listens on in the container. Also passed to the application as `PORT`. |
 | `service.port` | Port the ClusterIP Service exposes inside the cluster. It forwards to the named `http` container port. |
 | `config.logLevel` | `debug` for local, `info` for staging and production. |
 
-Staging and production require an explicit image registry and tag. Both are supplied at deployment time, for example:
+Staging and production require an explicit image repository and tag. Both are supplied at deployment time, for example:
 
 ```bash
 helm upgrade --install company-membership charts/company-membership \
   -f charts/company-membership/values-staging.yaml \
-  --set-string image.registry=<registry> \
+  --set-string image.repository=<registry>/company-membership \
   --set-string image.tag=<tag>
 ```
 

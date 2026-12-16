@@ -1,10 +1,7 @@
 replicaCount: 3
 
 image:
-  # Registry host, e.g. "<registry>.example.com". Empty means no registry prefix.
-  registry: ""
-  # When true, image.registry must be set (used by staging and production).
-  requireRegistry: false
+  # Full image repository, including the registry hostname when needed.
   repository: company-membership
   tag: dev
   pullPolicy: IfNotPresent

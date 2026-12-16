@@ -43,23 +43,6 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
 {{/*
-Container image reference. The registry prefix is added only when image.registry is set.
-*/}}
-{{- define "company-membership.image" -}}
-{{- $repository := required "image.repository must be set" .Values.image.repository }}
-{{- $tag := required "image.tag must be set" .Values.image.tag }}
-{{- $registry := .Values.image.registry }}
-{{- if .Values.image.requireRegistry }}
-{{- $registry = required "image.registry must be set" .Values.image.registry }}
-{{- end }}
-{{- if $registry }}
-{{- printf "%s/%s:%s" $registry $repository $tag }}
-{{- else }}
-{{- printf "%s:%s" $repository $tag }}
-{{- end }}
-{{- end }}
-
-{{/*
 ConfigMap name
 */}}
 {{- define "company-membership.configMapName" -}}
